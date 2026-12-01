@@ -18,3 +18,5 @@ html.fk-entry-pending body > :not(#fk-entry):not(#mobileIntroduction):not(script
 .fk-entry-card a{color:#315c85;font-size:13px}
 .fk-google-button{min-height:44px;max-width:100%;overflow:hidden}
 @media(max-width:400px){.fk-entry-card{padding:20px}#fk-entry{padding:12px}.fk-entry-card h1{font-size:23px}}
+
+.fk-inapp-browser-notice{margin:16px 0;padding:14px;text-align:left;background:#fff8e1;border:1px solid #e6bd5a;border-radius:10px;color:#17334f;overflow-wrap:anywhere}.fk-inapp-browser-notice p{margin:8px 0 0;font-size:14px;line-height:1.5}

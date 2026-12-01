@@ -81,6 +81,12 @@
   const page=element('main');page.id='fk-entry';screen=page;
   const card=element('div');card.className='fk-entry-card';page.appendChild(card);
   const title=element('h1','Sign in to FK ATC COM Trainer');title.tabIndex=-1;card.appendChild(title);
+  if(/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent||'')){
+   const notice=element('aside');notice.className='fk-inapp-browser-notice';notice.setAttribute('role','note');
+   notice.appendChild(element('strong','Open in Safari, Chrome, or Edge to sign in.'));
+   notice.appendChild(element('p','You are using Facebook or Instagram’s built-in browser. Use its menu to open this page in your phone’s browser. If that option is unavailable, copy https://atc.fwdskillzone.com/ into Safari, Chrome, or Edge.'));
+   card.appendChild(notice);
+  }
   const login=element('section');card.appendChild(login);login.appendChild(element('h2','Sign in with Google'));
   login.appendChild(element('p','Sign in with Google to access the free VFR and IFR trainers.'));
   const host=element('div');host.className='fk-google-button';login.appendChild(host);
