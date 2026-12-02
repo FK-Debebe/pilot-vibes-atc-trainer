@@ -5067,7 +5067,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 @media(max-width:700px){.contact-fields{grid-template-columns:1fr;gap:0}.contact-form-card{padding:16px}.contact-actions>*{width:100%}}
 
 
-/* V6.38: shrink form tracks inside the setup card, including desktop zoom. */
+/* V6.40: shrink form tracks inside the setup card, including desktop zoom. */
 .trainer-setup-column{container-type:inline-size;min-width:0!important}
 .trainer-setup-column .setup,
 .trainer-setup-column .setup-content,
@@ -5113,6 +5113,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 #mobileIntroduction ul{overflow:auto;min-height:0}#mobileIntroduction p{font-size:14px}
 body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:has(#page-ifr-trainer.mobile-setup-only.active) #page-ifr-trainer .main-grid{display:none!important}
 .mobile-setup-only .trainer-page-shell{display:block!important}.mobile-setup-only .trainer-setup-column{position:static!important;width:100%!important;max-width:700px!important;margin:auto}
+.training-guides-choice{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.training-guides-choice input{width:auto!important;flex:none}.training-guides-choice[hidden]{display:none!important}
 </style>
   <meta name="theme-color" content="#0d47a1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5121,8 +5122,14 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
 <body>
 <dialog id="mobileIntroduction" aria-labelledby="mobileIntroductionTitle">
   <h2 id="mobileIntroductionTitle">Welcome to FK ATC COM Trainer</h2>
-  <p>Customize your flight setup. Your selections will be used throughout the training session.</p>
-  <ul><li>Review your training level, aircraft type and callsign.</li><li>Select your airports, flight type, runways and other applicable options.</li><li>Note your callsign and starting location—you’ll use them in your radio calls.</li></ul>
+  <p>Start by customizing your flight setup. Your selections will be used throughout the training session.</p>
+  <ul>
+    <li>Review your training level, aircraft type, and callsign.</li>
+    <li>Select your airports, flight type (<strong>Flight Following, No Flight Following, or Traffic Pattern</strong>).</li>
+    <li>Select runways and other applicable options.</li>
+    <li>Note your callsign and starting location. You’ll use them in your radio calls.</li>
+    <li>Tap <strong>Apply Setup</strong>.</li>
+  </ul>
   <button id="confirmMobileIntroduction" class="btn primary" type="button">Continue to Flight Setup</button>
 </dialog>
 
@@ -5164,7 +5171,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.38 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.40 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -5351,6 +5358,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
           <option value="advanced">Advanced</option>
         </select>
 </label>
+<label id="trainingGuidesLabel" class="training-guides-choice"><input id="showTrainingGuides" type="checkbox" checked> Show training guides</label>
 
       <div class="setup-section-label">AIRCRAFT</div>
       <div class="vfr-aircraft-fields">
@@ -5732,6 +5740,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
         </select>
         <div id="ifr-trainingLevelDescription" class="training-level-description">More prompting and simplified IFR clearances.</div>
       </label>
+<label id="ifr-trainingGuidesLabel" class="training-guides-choice"><input id="ifr-showTrainingGuides" type="checkbox" checked> Show training guides</label>
 
       <div class="setup-section-label">AIRCRAFT</div>
       <div class="ifr-setup-pair aircraft-setup-pair">
@@ -6226,7 +6235,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.38 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.40 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -15270,6 +15279,24 @@ function focusFlightSetupStart(){
   });
 }
 
+function trainingGuidesPreference(){
+ try{return localStorage.getItem('fk-training-guides-v1')!=='off';}catch{return $('showTrainingGuides')?.checked!==false;}
+}
+function trainingGuidesEnabled(prefix){return $(prefix+'level')?.value==='beginner'&&trainingGuidesPreference();}
+function syncTrainingGuidesControls(){
+ for(const prefix of ['', 'ifr-']){
+  const label=$(prefix+'trainingGuidesLabel'),box=$(prefix+'showTrainingGuides');
+  if(label)label.hidden=$(prefix+'level')?.value!=='beginner';
+  if(box)box.checked=trainingGuidesPreference();
+ }
+}
+function saveTrainingGuidesPreference(checked){
+ try{localStorage.setItem('fk-training-guides-v1',checked?'on':'off');}catch{}
+ for(const prefix of ['', 'ifr-']){
+  const box=$(prefix+'showTrainingGuides');if(box)box.checked=checked;
+  const state=guidanceState(prefix);state.guidanceApplied=false;state.guidanceCallShown=false;
+ }
+}
 function guidanceState(prefix){return prefix?IFR_APP:app;}
 function guidanceStage(prefix){const state=guidanceState(prefix);return (prefix?IFR_STAGES:STAGES)[state.stageIndex];}
 function rememberGuidanceInstruction(state,text){
@@ -15315,6 +15342,7 @@ function updateGuidanceHint(prefix){
 }
 function guidanceRadio(prefix){requestAnimationFrame(()=>$(prefix+'frequency')?.closest('.com-radio-panel')?.scrollIntoView({block:'start',behavior:'instant'}));}
 function showTrainingGuide(prefix,kind){
+ if(!trainingGuidesEnabled(prefix)){guidanceRadio(prefix);return;}
  const dialog=$('trainingGuide');if(!dialog)return;
  const stage=guidanceStage(prefix),state=guidanceState(prefix),body=$('trainingGuideBody');body.replaceChildren();
  $('trainingGuideTitle').textContent=kind==='atis'?'Your Flight Is Ready!':'Make Your First Radio Call';
@@ -15343,6 +15371,12 @@ function showMobileIntroduction(){
     $(prefix ? "page-ifr-trainer" : "page-trainer").classList.add("mobile-setup-only");
     $(prefix ? "ifrFlightSetupDetails" : "vfrFlightSetupDetails").open=true;
   }
+  if(!trainingGuidesEnabled('')){
+    showAppPage("trainer",{noScroll:true});
+    window.dispatchEvent(new Event("fk-welcome-complete"));
+    if(!window.FKUsage)focusFlightSetupStart();
+    return;
+  }
   const confirm=$("confirmMobileIntroduction");
   const acknowledge=()=>{
     dialog.close();
@@ -15369,9 +15403,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const prefix of ['', 'ifr-']){
   const refresh=()=>updateGuidanceHint(prefix);
   if(typeof MutationObserver!=='undefined')for(const id of ['feedback','instruction','stageState']){const el=$(prefix+id);if(el)new MutationObserver(refresh).observe(el,{childList:true,subtree:true,characterData:true});}
-  $(prefix+'level')?.addEventListener('change',()=>{const b=$(prefix+'hintText');if(b)b.hidden=true;refresh();});
+  $(prefix+'showTrainingGuides')?.addEventListener('change',event=>saveTrainingGuidesPreference(event.target.checked));
+  $(prefix+'level')?.addEventListener('change',()=>{syncTrainingGuidesControls();const b=$(prefix+'hintText');if(b)b.hidden=true;refresh();});
   refresh();
  }
+ syncTrainingGuidesControls();
 });
 </script>
 </body>

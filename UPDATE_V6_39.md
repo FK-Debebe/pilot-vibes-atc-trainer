@@ -1,0 +1,1 @@
+V6.39 updates the welcome popup to the requested setup introduction and five steps, including flight type, runways, callsign/location and Apply Setup. Upload website files to GitHub. No new Worker or SQL changes required.
