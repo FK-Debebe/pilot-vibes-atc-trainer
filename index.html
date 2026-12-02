@@ -5067,7 +5067,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 @media(max-width:700px){.contact-fields{grid-template-columns:1fr;gap:0}.contact-form-card{padding:16px}.contact-actions>*{width:100%}}
 
 
-/* V6.40: shrink form tracks inside the setup card, including desktop zoom. */
+/* V6.41: shrink form tracks inside the setup card, including desktop zoom. */
 .trainer-setup-column{container-type:inline-size;min-width:0!important}
 .trainer-setup-column .setup,
 .trainer-setup-column .setup-content,
@@ -5171,7 +5171,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.40 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.41 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6235,7 +6235,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.40 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.41 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -15340,9 +15340,24 @@ function updateGuidanceHint(prefix){
  if(!available){box.hidden=true;button.setAttribute('aria-expanded','false');}
  if(!box.hidden)box.textContent=guidanceCall(prefix);
 }
-function guidanceRadio(prefix){requestAnimationFrame(()=>$(prefix+'frequency')?.closest('.com-radio-panel')?.scrollIntoView({block:'start',behavior:'instant'}));}
+function guidanceStageStart(prefix){
+ const page=$(prefix?'page-ifr-trainer':'page-trainer');
+ const target=page?.querySelector('.current-stage-card');
+ if(!target)return;
+ const position=()=>{
+  const header=document.querySelector('.side-nav.top-nav');
+  const style=header?getComputedStyle(header):null;
+  const inset=header&&['fixed','sticky'].includes(style.position)?Math.max(0,header.getBoundingClientRect().bottom):0;
+  window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-inset-12),left:0,behavior:'instant'});
+ };
+ // Let dialog focus restoration and responsive layout finish before positioning.
+ requestAnimationFrame(()=>{
+  target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
+  position();requestAnimationFrame(position);
+ });
+}
 function showTrainingGuide(prefix,kind){
- if(!trainingGuidesEnabled(prefix)){guidanceRadio(prefix);return;}
+ if(!trainingGuidesEnabled(prefix)){guidanceStageStart(prefix);return;}
  const dialog=$('trainingGuide');if(!dialog)return;
  const stage=guidanceStage(prefix),state=guidanceState(prefix),body=$('trainingGuideBody');body.replaceChildren();
  $('trainingGuideTitle').textContent=kind==='atis'?'Your Flight Is Ready!':'Make Your First Radio Call';
@@ -15350,7 +15365,7 @@ function showTrainingGuide(prefix,kind){
  const list=document.createElement('ol');for(const text of steps){const li=document.createElement('li');li.textContent=text;list.appendChild(li);}body.appendChild(list);
  if(kind==='call'){const p=document.createElement('p');p.className='guide-example';p.textContent=guidanceCall(prefix);body.appendChild(p);}
  const close=$('trainingGuideContinue');close.textContent=kind==='atis'?'Let’s begin':'Ready to make my call';
- const finish=()=>{dialog.close();guidanceRadio(prefix);};close.onclick=finish;dialog.oncancel=e=>{e.preventDefault();finish();};if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
+ const finish=()=>{dialog.close();guidanceStageStart(prefix);};close.onclick=finish;dialog.oncancel=e=>{e.preventDefault();finish();};if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
 }
 function guidanceApplied(prefix){
  const state=guidanceState(prefix);if(state.guidanceApplied)return;

@@ -18,7 +18,7 @@ for(const prefix of ['', 'ifr-']){
 console.log('Guidance checks passed: examples, amended readbacks, and once-per-session guide sequencing.');
 {
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(__dirname+'/../index.html','utf8');
- const source=html.slice(html.indexOf('function updateGuidanceHint('),html.indexOf('function guidanceRadio('));
+ const source=html.slice(html.indexOf('function updateGuidanceHint('),html.indexOf('function guidanceStageStart('));
  for(const level of ['beginner','intermediate','advanced'])for(const type of ['atis','comm']){
   const button={setAttribute(){}},box={hidden:true};const g={$:id=>id.endsWith('hintButton')?button:box,guidanceState:()=>({config:{level},stageComplete:false}),guidanceStage:()=>({type}),guidanceCall:()=> 'example'};vm.createContext(g);vm.runInContext(source,g);g.updateGuidanceHint('');assert.equal(button.hidden,level!=='beginner'||type==='atis');
  }
