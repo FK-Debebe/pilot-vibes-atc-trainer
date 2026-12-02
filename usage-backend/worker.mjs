@@ -20,8 +20,8 @@ async function session(req,env){
  const token=req.headers.get('Authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];if(!token)return null;
  const hash=await digest(token);
  const row=await env.DB.prepare('SELECT s.*,p.kind,p.display_name FROM sessions s JOIN people p ON p.id=s.person_id WHERE token_hash=? AND expires_at>?').bind(hash,Date.now()).first();
- // Remember sign-in for 30 days; require fresh Google verification for owner reports after one hour.
- return row?{...row,owner:row.owner && row.expires_at-30*86400000+3600000>Date.now()?1:0,hash}:null;
+ // Owner authorization lasts for the valid, revocable 30-day login session.
+ return row?{...row,owner:row.owner?1:0,hash}:null;
 }
 const profile=async(env,id)=>env.DB.prepare('SELECT id,display_name,kind,active_seconds,country,region,city FROM people WHERE id=?').bind(id).first();
 export function createWorker(verify=verifyGoogleToken){return {

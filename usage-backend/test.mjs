@@ -73,9 +73,10 @@ try{
  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM usage_batches WHERE person_id=?').get(id).n,0);
  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM usage_daily WHERE person_id=?').get(id).n,0,'daily records cascade on profile deletion');
  assert.equal((await request('/admin/people','GET',undefined,ownerLogin.token)).status,200);
- now+=3600001;assert.equal((await request('/admin/people','GET',undefined,ownerLogin.token)).status,403);
- assert.equal((await request('/me','GET',undefined,ownerLogin.token)).status,200,'owner stays signed in after report authorization expires');
- assert.equal((await request('/me','GET',undefined,ownerLogin.token)).data.owner,false);
+ now+=3600001;assert.equal((await request('/admin/people','GET',undefined,ownerLogin.token)).status,200);
+ assert.equal((await request('/me','GET',undefined,ownerLogin.token)).status,200,'owner remains authorized beyond one hour');
+ assert.equal((await request('/me','GET',undefined,ownerLogin.token)).data.owner,true);
+ assert.equal((await request('/me','GET',undefined,ownerLogin.token)).data.owner,true);
  now+=2*86400000;assert.equal((await request('/me','GET',undefined,ownerLogin.token)).status,200,'remember login across visits');
  now+=30*86400000;assert.equal((await request('/me','GET',undefined,ownerLogin.token)).status,401,'login expires after thirty days');
  env.API_RATE_LIMITER.limit=async()=>({success:false});assert.equal((await request('/session','POST',{})).status,429);

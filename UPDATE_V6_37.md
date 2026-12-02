@@ -1,0 +1,3 @@
+V6.37 removes the separate one-hour owner verification expiry. Owner authorization follows the existing 30-day login session. Expiry, sign-out/revocation and non-owner denials remain enforced.
+
+Deploy: Replace Cloudflare Worker worker.js with FK_ATC_Usage_Worker_V6_37.txt and Deploy. Retain existing bindings/secrets. Then upload website files to GitHub. No new SQL migration is needed if V6.30 is already installed. Existing valid owner sessions work without signing out; reload trainer to restore dashboard link. Ordinary 30-day session expiry still requires login. If V6.30 migration is pending, run that migration once before this Worker.

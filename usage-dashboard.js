@@ -29,7 +29,7 @@
   const p=new URLSearchParams(params);p.set('offset',pageOffset);
   const response=await fetch(base+'/admin/people?'+p,{headers:{Authorization:'Bearer '+auth},cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>{throw Error('The usage service returned an invalid response.');});
-  if(!response.ok)throw Error(response.status===403?'Owner verification expired or this account is not authorized. Return to the trainer, sign out, then sign in with your authorized owner account.':response.status===401?'Your sign-in expired. Sign in again through the trainer.':response.status===429?'Too many requests. Wait a minute and try again.':data.error||'Usage service unavailable.');
+  if(!response.ok)throw Error(response.status===403?'This account is not authorized to view owner data. Use your authorized owner account.':response.status===401?'Your sign-in expired. Sign in again through the trainer.':response.status===429?'Too many requests. Wait a minute and try again.':data.error||'Usage service unavailable.');
   if(!data.summary||!Array.isArray(data.people)||typeof data.summary.vfr_seconds!=='number')throw Error('Dashboard upgrade needs the V6.30 database migration and Worker deployment.');return data;
  }
  function render(data){
