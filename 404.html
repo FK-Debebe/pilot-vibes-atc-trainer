@@ -5067,7 +5067,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 @media(max-width:700px){.contact-fields{grid-template-columns:1fr;gap:0}.contact-form-card{padding:16px}.contact-actions>*{width:100%}}
 
 
-/* V6.37: shrink form tracks inside the setup card, including desktop zoom. */
+/* V6.38: shrink form tracks inside the setup card, including desktop zoom. */
 .trainer-setup-column{container-type:inline-size;min-width:0!important}
 .trainer-setup-column .setup,
 .trainer-setup-column .setup-content,
@@ -5106,6 +5106,13 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 .paypal-support-link .side-nav-number,.paypal-support-link span{color:#003087!important}
 .paypal-support-link:hover{background:#f2ba36!important}
 .paypal-support-link:focus-visible{outline:3px solid #0070ba;outline-offset:3px}
+
+#hintButton[hidden],#ifr-hintButton[hidden],#hintText[hidden],#ifr-hintText[hidden]{display:none!important}
+#trainingGuide{width:min(94vw,540px);max-height:88dvh;border:1px solid #ccd9e5;border-radius:14px;padding:20px;color:#17334f;background:#fff}
+#trainingGuide[open]{display:flex;flex-direction:column;gap:12px}#trainingGuide::backdrop{background:#0c1c2baa}#trainingGuideBody{min-height:0;overflow:auto}#trainingGuide li{margin-bottom:10px;line-height:1.5}#trainingGuideContinue{flex-shrink:0;width:100%}.guide-example{padding:12px;background:#edf5fc;border:1px solid #c7d9ec;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+#mobileIntroduction ul{overflow:auto;min-height:0}#mobileIntroduction p{font-size:14px}
+body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:has(#page-ifr-trainer.mobile-setup-only.active) #page-ifr-trainer .main-grid{display:none!important}
+.mobile-setup-only .trainer-page-shell{display:block!important}.mobile-setup-only .trainer-setup-column{position:static!important;width:100%!important;max-width:700px!important;margin:auto}
 </style>
   <meta name="theme-color" content="#0d47a1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5114,24 +5121,12 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 <body>
 <dialog id="mobileIntroduction" aria-labelledby="mobileIntroductionTitle">
   <h2 id="mobileIntroductionTitle">Welcome to FK ATC COM Trainer</h2>
-  <ol tabindex="0" aria-label="How to use the trainer">
-    <li><strong>Sign in with Google.</strong></li>
-    <li><strong>Flight Setup.</strong> Customize your flight.</li>
-    <li><strong>Select your aircraft and route.</strong> Choose Aircraft Type, Call Sign, and departure and destination airports.</li>
-    <li><strong>Select Flight Type.</strong>
-      <ul>
-        <li><strong>Flight Following:</strong> Choose departure direction and arrival information.</li>
-        <li><strong>No Flight Following:</strong> Choose departure direction and arrival information.</li>
-        <li><strong>Traffic Pattern:</strong> Practice circuits at your departure airport.</li>
-      </ul>
-    </li>
-    <li><strong>Review runways and altitude.</strong> Select the takeoff runway and, when applicable, destination runway and requested altitude.</li>
-    <li><strong>Tap Apply Setup.</strong></li>
-    <li><strong>Note your callsign and starting location.</strong> Use these details during your radio calls.</li>
-  </ol>
-  <button id="confirmMobileIntroduction" class="btn primary" type="button">Got it — start practicing</button>
+  <p>Customize your flight setup. Your selections will be used throughout the training session.</p>
+  <ul><li>Review your training level, aircraft type and callsign.</li><li>Select your airports, flight type, runways and other applicable options.</li><li>Note your callsign and starting location—you’ll use them in your radio calls.</li></ul>
+  <button id="confirmMobileIntroduction" class="btn primary" type="button">Continue to Flight Setup</button>
 </dialog>
 
+  <dialog id="trainingGuide" aria-labelledby="trainingGuideTitle"><h2 id="trainingGuideTitle"></h2><div id="trainingGuideBody"></div><button id="trainingGuideContinue" class="btn primary" type="button"></button></dialog>
   <div id="setupSavedToast" class="setup-saved-toast" role="status" aria-live="polite" aria-atomic="true">
     <span class="setup-saved-check" aria-hidden="true">✓</span>
     <span id="setupSavedToastText">Flight setup saved</span>
@@ -5169,7 +5164,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.37 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.38 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -5669,6 +5664,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
       </button>
       <label class="transmission-label" for="pilotText">Pilot transmission</label>
       <textarea id="pilotText" rows="4" placeholder="Tune the correct frequency to enable speech or typed transmission."></textarea>
+      <button id="hintButton" class="btn" type="button" hidden aria-expanded="false" aria-controls="hintText" onclick="const box=document.getElementById('hintText');box.hidden=!box.hidden;this.setAttribute('aria-expanded',String(!box.hidden));updateGuidanceHint('')">Hint</button><p id="hintText" class="guide-example" hidden aria-live="polite"></p>
       <div class="transmission-actions">
         <button id="retryVoice" class="btn" type="button" hidden>Retry transmission</button>
         <button id="sendTyped" class="btn primary">Send transmission</button>
@@ -6055,6 +6051,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
       </button>
       <label class="transmission-label" for="ifr-pilotText">Pilot transmission</label>
       <textarea id="ifr-pilotText" rows="4" placeholder="Tune the correct frequency to enable speech or typed transmission."></textarea>
+      <button id="ifr-hintButton" class="btn" type="button" hidden aria-expanded="false" aria-controls="ifr-hintText" onclick="const box=document.getElementById('ifr-hintText');box.hidden=!box.hidden;this.setAttribute('aria-expanded',String(!box.hidden));updateGuidanceHint('ifr-')">Hint</button><p id="ifr-hintText" class="guide-example" hidden aria-live="polite"></p>
       <div class="transmission-actions">
         <button id="ifr-retryVoice" class="btn" type="button" hidden>Retry transmission</button>
         <button id="ifr-sendTyped" class="btn primary">Send transmission</button>
@@ -6229,7 +6226,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.37 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.38 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -7400,6 +7397,7 @@ function updateRepeatButtons(){
 }
 
 function rememberATC(visual,spoken,speaker,role=currentVoiceRole()){
+  rememberGuidanceInstruction(app,visual);
   app.lastATC={
     visual:String(visual||""),
     spoken:String(spoken||visual||""),
@@ -7843,7 +7841,7 @@ function renderStage(resetFrequency=true){
   app.phase=stage.airborneStart?"patternCrosswindReadback":phaseMap[stage.id]||"initial";
   app.stageComplete=false;
   app.recognitionText="";
-  app.lastATC=null;
+  app.lastATC=null;app.guidanceInstruction="";
 
   $("stageCounter").textContent=app.session.practiceStage ? "SINGLE-STAGE PRACTICE" : `STAGE ${app.stageIndex+1} OF ${STAGES.length}`;
   $("stageTitle").textContent=stage.title;
@@ -11247,6 +11245,7 @@ function nextStage(){
     const keepFrequency=clearanceUsesSameGroundFrequency(depAirport(),STAGES[app.stageIndex],STAGES[app.stageIndex+1]) || (app.config.flightType==="pattern" && STAGES[app.stageIndex].airborneCompletion && STAGES[app.stageIndex+1].airborneStart);
     app.stageIndex++;
     renderStage(!keepFrequency);
+    guidanceAfterAtis("",STAGES[app.stageIndex-1]?.id==="atis");
     window.scrollTo({top:0,behavior:"smooth"});
   }else{
     positionStageFeedback("",false);
@@ -11263,6 +11262,7 @@ function nextStage(){
 }
 
 function resetTraining(){
+  app.guidanceApplied=false;app.guidanceCallShown=false;
   vfrRadioExchange.length=0;
   $("transcript").innerHTML="";
   if("speechSynthesis" in window) speechSynthesis.cancel();
@@ -11284,6 +11284,7 @@ function resetTraining(){
 }
 
 function restartVfrSameSetup(){
+  app.guidanceApplied=false;app.guidanceCallShown=false;
   /* V4.61: RESET / START OVER always returns to the VFR trainer and
      starts a fresh session with the current flight setup carried over. */
   $("finalReport")?.classList.add("hidden");
@@ -11341,6 +11342,7 @@ function applyVFRSetup(){
   updateApplicationStatus();
   finishMobileSetup("");
   showSetupSavedFeedback("VFR");
+  guidanceApplied("");
   requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:"smooth"}));
 }
 $("applySetupTop")?.addEventListener("click",(e)=>{
@@ -12347,6 +12349,7 @@ function ifrUpdateTuneUI(){
 }
 
 function ifrRenderStage(resetFrequency=true){
+  IFR_APP.guidanceInstruction="";
   IFR_APP.atisPlayback=null;
   clearVoiceReview("ifr-",IFR_APP);
   if(window.XP_STATE?.connected) window.XP_STATE.lastAutoAtisKey=null;
@@ -12434,6 +12437,7 @@ function ifrATC(visual,spoken=null){
     return frequencySpoken(`${whole}.${frac.padEnd(3,"0")}`);
   });
 
+  rememberGuidanceInstruction(IFR_APP,visual);
   IFR_APP.lastATC={
     visual:String(visual||""),
     spoken:String(voiceText||visual||""),
@@ -13225,6 +13229,7 @@ function ifrNextStage(){
     const keepFrequency=clearanceUsesSameGroundFrequency(ifrAirport(IFR_APP.config.departureAirport),IFR_STAGES[IFR_APP.stageIndex],IFR_STAGES[IFR_APP.stageIndex+1]);
     IFR_APP.stageIndex++;
     ifrRenderStage(!keepFrequency);
+    guidanceAfterAtis("ifr-",IFR_STAGES[IFR_APP.stageIndex-1]?.id==="atis");
     window.scrollTo({top:0,behavior:"smooth"});
     return;
   }
@@ -13248,12 +13253,14 @@ function ifrPreviousStage(){
   ifrRenderStage(true);
 }
 function ifrResetTraining(){
+  IFR_APP.guidanceApplied=false;IFR_APP.guidanceCallShown=false;
   if("speechSynthesis" in window) speechSynthesis.cancel();
   IFR_APP.lastATC=null;
   ifrReadSetup(true);
 }
 
 function restartIfrSameSetup(){
+  IFR_APP.guidanceApplied=false;IFR_APP.guidanceCallShown=false;
   /* V4.61: RESET / START OVER always returns to the IFR trainer and
      starts a fresh session with the current IFR setup carried over. */
   $("finalReport")?.classList.add("hidden");
@@ -13571,6 +13578,7 @@ function ifrInit(){
     ifrSaveLastSetup();
     finishMobileSetup("ifr-");
     showSetupSavedFeedback("IFR");
+    guidanceApplied("ifr-");
     requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:"smooth"}));
   };
   ifr$("applySetupTop")?.addEventListener("click",(e)=>{
@@ -15262,6 +15270,72 @@ function focusFlightSetupStart(){
   });
 }
 
+function guidanceState(prefix){return prefix?IFR_APP:app;}
+function guidanceStage(prefix){const state=guidanceState(prefix);return (prefix?IFR_STAGES:STAGES)[state.stageIndex];}
+function rememberGuidanceInstruction(state,text){
+ if(!/say again|negative|say altitude|verify your callsign/i.test(text))state.guidanceInstruction=String(text);
+ updateGuidanceHint(state===IFR_APP?'ifr-':'');
+}
+function guidanceCall(prefix){
+ const state=guidanceState(prefix),c=state.config,stage=guidanceStage(prefix);
+ if(!stage||stage.type==='atis')return 'Listen to ATIS and note the information letter, runway, wind and altimeter.';
+ const cs=prefix?ifrCallsignVisual():c.aircraft;
+ if(/Standby|AwaitBase|AwaitCrosswind/.test(state.phase))return 'Stand by and listen for the next ATC instruction.';
+ if(/ClearRunway|OptionDecision/.test(state.phase))return 'Use the runway-clear or pattern-choice controls shown by the trainer. Do not transmit a new takeoff request yet.';
+ if(/TrafficResponse/.test(state.phase))return `Looking for traffic, ${cs}.`;
+
+ if(state.stageComplete)return 'This stage is complete. Follow Next Action to continue.';
+ if(/readback/i.test(state.phase)){
+  let text=state.guidanceInstruction||state.lastATC?.visual||'';
+  text=text.replace(/^[^,]+,\s*/,'').replace(/\bradar contact[.,]?\s*/ig,'').replace(/\breadback correct[.,]?\s*/ig,'').replace(/\bfrequency change approved[.,]?\s*/ig,'').trim();
+  return text?`${text.replace(/[.,\s]+$/,'')}, ${cs}.`:`Read back the latest ATC instructions, ${cs}.`;
+ }
+ const dest=prefix?ifrAirport(c.destinationAirport):destAirport(),alt=String(c.altitude).replace(/\s*(?:ft|feet)(?:\s+MSL)?/ig,'');
+ const requests={
+  clearance:prefix?`IFR to ${dest.radioName||dest.name}, ready to copy`:`request VFR ${c.flightType==='off'?'departure':'flight following'} to ${dest.radioName||dest.name}, ${alt}`,
+  ground:`request taxi to runway ${c.runway}`,
+  tower:`holding short runway ${c.runway}, ready for ${prefix?'IFR departure':c.flightType==='pattern'?'closed traffic':'VFR departure'}${!prefix&&c.direction&&c.direction!=='Other'?`, ${c.direction} departure`:!prefix&&c.direction==='Other'?', request left crosswind departure':''}`,
+  departure:prefix?`passing 1000, climbing ${ifrClearanceInitialAltitude()}`:`passing 1000, climbing ${alt}`,
+  enroute:`${alt} level`,
+  arrival:`${alt}, 10 northwest of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, inbound, request runway ${c.destRunway}`,
+  approach:`${state.arrivalAltitude||alt}, 10 northwest of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, request ${prefix?ifrApproachName():c.destRunway}`,
+  destTower:prefix?`established ${ifrApproachName()}, runway ${c.destRunway}`:`5 northeast, information ${c.arrivalAtis}, inbound full stop runway ${c.destRunway}`,
+  destGround:`clear runway ${c.destRunway}, request taxi to ${arrivalParkingLabel(c.arrivalParking)}`,
+  parking:`clear runway ${c.runway}, request taxi to ${arrivalParkingLabel(c.arrivalParking)}`
+ };
+ const ground=stage.id==='ground',clearance=stage.id==='clearance';
+ return `${stage.facility}, ${cs}${clearance&&!prefix?` is a ${c.aircraftType}`:''}${clearance||ground?`, at ${c.location}, with information ${c.atis}`:''}, ${requests[stage.id]||'request instructions'}.`;
+}
+function updateGuidanceHint(prefix){
+ const button=$(prefix+'hintButton'),box=$(prefix+'hintText');if(!button||!box)return;
+ const state=guidanceState(prefix),stage=guidanceStage(prefix),available=state.config.level==='beginner'&&stage?.type!=='atis'&&!state.stageComplete;
+ button.hidden=!available;button.disabled=!available;
+ if(!available){box.hidden=true;button.setAttribute('aria-expanded','false');}
+ if(!box.hidden)box.textContent=guidanceCall(prefix);
+}
+function guidanceRadio(prefix){requestAnimationFrame(()=>$(prefix+'frequency')?.closest('.com-radio-panel')?.scrollIntoView({block:'start',behavior:'instant'}));}
+function showTrainingGuide(prefix,kind){
+ const dialog=$('trainingGuide');if(!dialog)return;
+ const stage=guidanceStage(prefix),state=guidanceState(prefix),body=$('trainingGuideBody');body.replaceChildren();
+ $('trainingGuideTitle').textContent=kind==='atis'?'Your Flight Is Ready!':'Make Your First Radio Call';
+ const steps=kind==='atis'?[`Tune FK COM 1 to ${stage.facility} — ${stage.freq}.`,'Wait for the radio to show READY.','Select Monitor ATIS.','Listen and note the information letter, runway, wind and altimeter setting.','When the broadcast finishes, click Next to continue.']:[`Tune FK COM 1 to ${stage.facility} — ${stage.freq}. Wait for READY.`,'Review the example call below. It uses your flight setup.','Tap Tap to Talk and speak, or type your call.',state.config.level==='beginner'?'Tap Tap to End, review or edit the text, then select Send Transmission.':'Tap Tap to End & Send. For a typed call, select Send text transmission.','Listen to ATC and read back the instructions, including your callsign.','Follow Next Action to continue.'];
+ const list=document.createElement('ol');for(const text of steps){const li=document.createElement('li');li.textContent=text;list.appendChild(li);}body.appendChild(list);
+ if(kind==='call'){const p=document.createElement('p');p.className='guide-example';p.textContent=guidanceCall(prefix);body.appendChild(p);}
+ const close=$('trainingGuideContinue');close.textContent=kind==='atis'?'Let’s begin':'Ready to make my call';
+ const finish=()=>{dialog.close();guidanceRadio(prefix);};close.onclick=finish;dialog.oncancel=e=>{e.preventDefault();finish();};if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
+}
+function guidanceApplied(prefix){
+ const state=guidanceState(prefix);if(state.guidanceApplied)return;
+ state.guidanceApplied=true;state.guidanceCallShown=false;
+ showTrainingGuide(prefix,'atis');
+}
+function guidanceAfterAtis(prefix,wasAtis){
+ const state=guidanceState(prefix),stage=guidanceStage(prefix);
+ if(wasAtis&&state.guidanceApplied&&!state.guidanceCallShown&&stage?.type!=='atis'){
+  state.guidanceCallShown=true;showTrainingGuide(prefix,'call');
+ }
+}
+
 function showMobileIntroduction(){
   const dialog=$("mobileIntroduction");
   if(!dialog || dialog.open) return;
@@ -15289,6 +15363,15 @@ document.addEventListener("DOMContentLoaded",()=>{
     $("vfrFlightSetupDetails").open=true;
     $("ifrFlightSetupDetails").open=true;
   }
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+ for(const prefix of ['', 'ifr-']){
+  const refresh=()=>updateGuidanceHint(prefix);
+  if(typeof MutationObserver!=='undefined')for(const id of ['feedback','instruction','stageState']){const el=$(prefix+id);if(el)new MutationObserver(refresh).observe(el,{childList:true,subtree:true,characterData:true});}
+  $(prefix+'level')?.addEventListener('change',()=>{const b=$(prefix+'hintText');if(b)b.hidden=true;refresh();});
+  refresh();
+ }
 });
 </script>
 </body>

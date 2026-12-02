@@ -1,3 +1,7 @@
+# V6.38
+
+See UPDATE_V6_38.md for staged welcome/ATIS/first-call guidance and Beginner hints. No new backend change for this revision.
+
 # V6.32
 
 See UPDATE_V6_32.md for the Total time format change. No new backend changes.
