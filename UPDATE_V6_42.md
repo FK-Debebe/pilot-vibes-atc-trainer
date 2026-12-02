@@ -1,0 +1,1 @@
+V6.42: NOT READY to READY transitions scroll the Radio panel below the fixed/sticky header in VFR and IFR. Repeated READY updates do not scroll; open dialogs, signed-out screens and inactive pages suppress scrolling. Initial READY rendering alone does not scroll. Upload website files to GitHub. No new Cloudflare or SQL changes. Live-device visual verification remains pending.

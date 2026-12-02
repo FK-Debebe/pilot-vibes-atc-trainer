@@ -5067,7 +5067,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 @media(max-width:700px){.contact-fields{grid-template-columns:1fr;gap:0}.contact-form-card{padding:16px}.contact-actions>*{width:100%}}
 
 
-/* V6.41: shrink form tracks inside the setup card, including desktop zoom. */
+/* V6.43: shrink form tracks inside the setup card, including desktop zoom. */
 .trainer-setup-column{container-type:inline-size;min-width:0!important}
 .trainer-setup-column .setup,
 .trainer-setup-column .setup-content,
@@ -5171,7 +5171,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.41 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.43 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6235,7 +6235,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.41 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.43 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -7960,6 +7960,22 @@ function updatePilotInputState(){
   updateRepeatButtons();
 }
 
+function scrollRadioOnReady(prefix,state,ready){
+ const changed=state.radioWasReady===false&&ready;
+ state.radioWasReady=ready;
+ if(!changed)return;
+ const page=$(prefix?'page-ifr-trainer':'page-trainer');
+ const blocked=()=>!page?.classList.contains('active')||document.documentElement.classList.contains('fk-entry-pending')||document.querySelector('dialog[open]');
+ if(blocked())return;
+ requestAnimationFrame(()=>{
+  if(!state.radioWasReady||blocked())return;
+  const radio=page.querySelector('.com-radio-panel');if(!radio)return;
+  const header=document.querySelector('.side-nav.top-nav');
+  const style=header?getComputedStyle(header):null;
+  const inset=header&&['fixed','sticky'].includes(style.position)?Math.max(0,header.getBoundingClientRect().bottom):0;
+  window.scrollTo({top:Math.max(0,window.scrollY+radio.getBoundingClientRect().top-inset-8),left:0,behavior:'instant'});
+ });
+}
 function updateTuneUI(){
   if(tuned() && $("feedback").textContent===sessionStartMessage()){
     positionStageFeedback("",false);
@@ -7978,6 +7994,7 @@ function updateTuneUI(){
   }
   updatePilotInputState();
   updatePTTState();
+  scrollRadioOnReady("",app,tuned());
 }
 
 function updatePTTState(){
@@ -9847,7 +9864,11 @@ function evaluatePatternTransmission(text){
     patternReply(app.config.aircraft+", verify Runway "+runway+".");return;
   }
   const say=message=>patternReply(app.config.aircraft+", "+message);
-  const landingType=stage.fullStop ? "fullstop" : (app.config.patternLandingType||"fullstop");
+  if(!readback){
+    const full=/full[ -]?stop/.test(n),touch=/touch[ -]?(?:and[ -]?)?go/.test(n);
+    if(full!==touch)stage.landingIntent=full?'fullstop':'touchgo';
+  }
+  let landingType=stage.landingIntent||(stage.fullStop?'fullstop':null);
   function startDownwind(){
     stage.baseInstructionIssued=false;
     if(unexpectedEnabled("extendDownwind")&&!unexpectedTriggered("extendDownwind")){
@@ -9865,6 +9886,12 @@ function evaluatePatternTransmission(text){
       say("turn "+side+" base.");
       stage.baseInstructionIssued=true;
       app.phase="patternBaseReadback";
+      return;
+    }
+    if(!landingType){
+      say("say intentions: touch-and-go or full stop.");
+      app.phase="patternOptionDecision";
+      $("patternOptionChoice").classList.remove("hidden");
       return;
     }
     if(unexpectedEnabled("goAround")&&!unexpectedTriggered("goAround")){
@@ -10019,14 +10046,8 @@ function evaluatePatternTransmission(text){
           app.session.circuits=Math.max(app.session.circuits||0,stage.circuit||1);
           complete=true;
         }else{
-          stage.exitStyle=stage.exitStyle??randomBetween(0,1);
-          if(stage.exitStyle===0){
-            say("exit the runway when able, report clear.");
-            app.phase="patternClearRunway";
-          }else{
-            say("exit the runway when able. When clear, contact "+ground+" "+groundFreq+".");
-            app.phase="patternExitHandoffReadback";
-          }
+          say("exit the runway when able. When clear, contact "+ground+" "+groundFreq+".");
+          app.phase="patternExitHandoffReadback";
         }
         accepted=true;
       }
@@ -10036,15 +10057,9 @@ function evaluatePatternTransmission(text){
       checks.request=fullStop!==touchGo;
       if(Object.values(checks).every(Boolean)){
         $("patternOptionChoice").classList.add("hidden");
-        if(fullStop){
-          say("roger full stop, exit the runway when able, report clear.");
-          app.phase="patternClearRunway";
-        }else{
-          say("roger touch-and-go.");
-          stage.airborneCompletion=true;
-          app.session.circuits=Math.max(app.session.circuits||0,stage.circuit||1);
-          complete=true;
-        }
+        stage.landingIntent=fullStop?'fullstop':'touchgo';
+        landingType=stage.landingIntent;
+        issuePatternLanding();
         accepted=true;
       }
     }else if(before==="patternExitHandoffReadback"){
@@ -12334,6 +12349,7 @@ function ifrUpdateTuneUI(){
   ifr$("targetFrequency").textContent=`TARGET ${stage.freq}`;
   ifr$("radioReadyState").textContent=ok?"READY":"NOT READY";
   ifr$("radioReadyState").className=`radio-ready-state ${ok?"ready":"not-ready"}`;
+  scrollRadioOnReady("ifr-",IFR_APP,ok);
   ifr$("tuneMsg").textContent=ok?`${stage.facility} selected.`:`Tune ${stage.freq} for ${stage.facility}.`;
 
   if(ifr$("ptt")) ifr$("ptt").disabled=!isComm || !active || (!ok && !IFR_APP.pttActive);
@@ -15308,7 +15324,8 @@ function guidanceCall(prefix){
  if(!stage||stage.type==='atis')return 'Listen to ATIS and note the information letter, runway, wind and altimeter.';
  const cs=prefix?ifrCallsignVisual():c.aircraft;
  if(/Standby|AwaitBase|AwaitCrosswind/.test(state.phase))return 'Stand by and listen for the next ATC instruction.';
- if(/ClearRunway|OptionDecision/.test(state.phase))return 'Use the runway-clear or pattern-choice controls shown by the trainer. Do not transmit a new takeoff request yet.';
+ if(/OptionDecision/.test(state.phase))return `Request touch-and-go, ${cs}. Or request full stop, ${cs}.`;
+ if(/ClearRunway/.test(state.phase))return 'Use the runway-clear control shown by the trainer.';
  if(/TrafficResponse/.test(state.phase))return `Looking for traffic, ${cs}.`;
 
  if(state.stageComplete)return 'This stage is complete. Follow Next Action to continue.';
