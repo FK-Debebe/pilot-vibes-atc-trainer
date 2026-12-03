@@ -5067,7 +5067,7 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 @media(max-width:700px){.contact-fields{grid-template-columns:1fr;gap:0}.contact-form-card{padding:16px}.contact-actions>*{width:100%}}
 
 
-/* V6.43: shrink form tracks inside the setup card, including desktop zoom. */
+/* V6.44: shrink form tracks inside the setup card, including desktop zoom. */
 .trainer-setup-column{container-type:inline-size;min-width:0!important}
 .trainer-setup-column .setup,
 .trainer-setup-column .setup-content,
@@ -5171,7 +5171,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.43 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.44 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6235,7 +6235,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.43 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.44 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -7031,17 +7031,29 @@ function updateDepartureChoices(preserve=true){
   updateRouteHeading();
 }
 
-function updateArrivalParking(id,airportCode,preferred=$(id).value){
-  const select=$(id);
-  const transient=[...select.options].find(option=>option.value==="transient");
-  transient.hidden=transient.disabled=!["KCRQ","KCMA","KMYF"].includes(airportCode);
-  select.value=preferred==="ga" || (preferred==="transient" && !transient.disabled) ? preferred : "";
+function arrivalParkingOptions(airportCode){
+ const locations=airportData(airportCode).locations||[];
+ const options=[{value:'',label:'Airport Default'},{value:'ga',label:'General Aviation (GA) Parking'}];
+ if(['KCRQ','KCMA','KMYF'].includes(airportCode)||locations.some(name=>/transient parking/i.test(name)))options.push({value:'transient',label:'Transient Parking'});
+ for(const name of locations){
+  if(/^(?:general aviation(?: \(ga\))? parking|ga parking)$/i.test(name)||/^transient parking$/i.test(name))continue;
+  options.push({value:'location:'+encodeURIComponent(name),label:name});
+ }
+ return options;
 }
-
+function updateArrivalParking(id,airportCode,preferred=$(id).value){
+ const select=$(id),options=arrivalParkingOptions(airportCode);
+ select.innerHTML=options.map(option=>`<option value="${escapeReportText(option.value)}">${escapeReportText(option.label)}</option>`).join('');
+ select.value=options.some(option=>option.value===preferred)?preferred:'';
+}
 function arrivalParkingLabel(value,fallback="parking"){
-  if(value==="transient") return "transient parking";
-  if(value==="ga") return "general aviation parking";
-  return fallback;
+ if(value==='transient')return 'transient parking';
+ if(value==='ga')return 'general aviation parking';
+ if(typeof value==='string'&&value.startsWith('location:')){try{return decodeURIComponent(value.slice(9));}catch{return fallback;}}
+ return fallback;
+}
+function containsSelectedArrivalParking(text,value){
+ return !!value&&norm(fkNormalizeRecognition(text)).includes(norm(fkNormalizeRecognition(arrivalParkingLabel(value))));
 }
 
 function updateDestinationChoices(preserve=true){
@@ -9906,9 +9918,9 @@ function evaluatePatternTransmission(text){
   }
   let accepted=false, complete=false, autoGround=false;
   if(stage.id==="ground" || stage.id==="parking"){
-    const parking=stage.id==="parking" || (stage.afterLanding && (readback ? stage.parkingIntent : /(?:request|taxi).*(?:parking|ramp|fbo)/.test(n)));
+    const parking=stage.id==="parking" || (stage.afterLanding && (readback ? stage.parkingIntent : (/(?:request|taxi).*(?:parking|ramp|fbo)/.test(n)||containsSelectedArrivalParking(text,app.config.arrivalParking))));
     if(!readback){
-      Object.assign(checks,{facility:n.includes("ground"),request:parking ? /(?:request|taxi).*(?:parking|ramp|fbo)/.test(n) && !/taxi[ -]?back|another circuit/.test(n) : stage.circuit>1 ? (/taxi[ -]?back|taxi.*(?:back|another|circuit)|another.*circuit/.test(n) || (/taxi/.test(n) && containsRunway(text,runway))) && !/parking|ramp|fbo/.test(n) : /taxi/.test(n)});
+      Object.assign(checks,{facility:n.includes("ground"),request:parking ? (/(?:request|taxi).*(?:parking|ramp|fbo)/.test(n)||containsSelectedArrivalParking(text,app.config.arrivalParking)) && !/taxi[ -]?back|another circuit/.test(n) : stage.circuit>1 ? (/taxi[ -]?back|taxi.*(?:back|another|circuit)|another.*circuit/.test(n) || (/taxi/.test(n) && containsRunway(text,runway))) && !/parking|ramp|fbo/.test(n) : /taxi/.test(n)});
       if(parking || stage.circuit>1) checks.position=/clear of (?:the )?runway|runway (?:is )?clear|vacated/.test(n) || (/clear/.test(n) && containsRunway(text,runway));
       if(!parking && !(app.session.circuits>0)){
         checks.atis=containsAtisCode(n,app.config.atis);
@@ -9927,7 +9939,7 @@ function evaluatePatternTransmission(text){
       if(Object.values(checks).every(Boolean)){complete=true;accepted=true;}
     }else{
       checks.taxiway=containsTaxiway(text,taxi);
-      checks.destination=parking ? /parking|ramp|fbo/.test(n) : containsRunway(text,runway);
+      checks.destination=parking ? (/parking|ramp|fbo/.test(n)||containsSelectedArrivalParking(text,app.config.arrivalParking)) : containsRunway(text,runway);
       if(!parking && hold) checks.holdshort=holdShortRecognized(text,hold);
       if(Object.values(checks).every(Boolean)){
         if(!parking){
@@ -13209,7 +13221,7 @@ function ifrEvaluateTransmission(text){
       IFR_APP.phase="destGroundReadback";ifr$("feedback").textContent="Read back cross Runway 28L, taxi via Hotel Golf, parking, and your callsign.";return;
     }
     if(IFR_APP.phase==="destGroundInitial"){
-      checks={facility:n.includes("ground"),callsign:ifrContainsCallsign(text),request:n.includes("taxi"),parking:n.includes("parking")||n.includes("ramp")||n.includes("fbo")||(IFR_APP.config.arrivalParking==="ga"&&containsGAParking(text))};
+      checks={facility:n.includes("ground"),callsign:ifrContainsCallsign(text),request:n.includes("taxi"),parking:n.includes("parking")||n.includes("ramp")||n.includes("fbo")||(IFR_APP.config.arrivalParking==="ga"&&containsGAParking(text))||containsSelectedArrivalParking(text,IFR_APP.config.arrivalParking)};
       score=ifrScoreChecks(stage,checks);
       if(ifrMeetsLevel(checks,["callsign","request","parking"],["facility"])){
         IFR_APP.myfCrossingIssued=false;
@@ -13225,7 +13237,7 @@ function ifrEvaluateTransmission(text){
         ifr$("feedback").textContent="Read back taxiway and parking destination.";
       }else ifrATC(`${ifrCallsignVisual()}, say parking request.`);
     }else{
-      checks={taxiway:ifrContainsTaxiway(text,IFR_APP.destTaxiway),parking:n.includes("parking")||n.includes("ramp")||n.includes("fbo")||(IFR_APP.config.arrivalParking==="ga"&&containsGAParking(text)),callsign:ifrContainsCallsign(text)};
+      checks={taxiway:ifrContainsTaxiway(text,IFR_APP.destTaxiway),parking:n.includes("parking")||n.includes("ramp")||n.includes("fbo")||(IFR_APP.config.arrivalParking==="ga"&&containsGAParking(text))||containsSelectedArrivalParking(text,IFR_APP.config.arrivalParking),callsign:ifrContainsCallsign(text)};
       score=ifrScoreChecks(stage,checks);
       const destGroundReadbackRequired=["taxiway"];
       if(IFR_APP.config.destinationAirport==="KMYF"&&IFR_APP.myfCrossingIssued){checks.crossing=/cross(?:ing)?/.test(n)&&ifrContainsRunway(text,"28L");destGroundReadbackRequired.push("crossing");}
