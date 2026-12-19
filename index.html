@@ -5107,6 +5107,9 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 .paypal-support-link:hover{background:#f2ba36!important}
 .paypal-support-link:focus-visible{outline:3px solid #0070ba;outline-offset:3px}
 
+#hintButton,#ifr-hintButton{background:#6d28d9;color:#fff;border-color:#5b21b6;font-weight:800}
+#hintButton:not(:disabled):hover,#ifr-hintButton:not(:disabled):hover{background:#5b21b6;border-color:#4c1d95}
+#hintButton:focus-visible,#ifr-hintButton:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
 #hintButton[hidden],#ifr-hintButton[hidden],#hintText[hidden],#ifr-hintText[hidden]{display:none!important}
 #trainingGuide{width:min(94vw,540px);max-height:88dvh;border:1px solid #ccd9e5;border-radius:14px;padding:20px;color:#17334f;background:#fff}
 #trainingGuide[open]{display:flex;flex-direction:column;gap:12px}#trainingGuide::backdrop{background:#0c1c2baa}#trainingGuideBody{min-height:0;overflow:auto}#trainingGuide li{margin-bottom:10px;line-height:1.5}#trainingGuideContinue{flex-shrink:0;width:100%}.guide-example{padding:12px;background:#edf5fc;border:1px solid #c7d9ec;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -5171,7 +5174,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.45 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.46 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6235,7 +6238,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.45 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.46 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -8408,6 +8411,12 @@ function hasCallsign(text){
   return false;
 }
 function containsRunway(text,r=app.config.runway){
+  const runway=String(r).toLowerCase().trim();
+  const match=runway.match(/^0?([1-9])([lrc])?$/);
+  const forms=match ? [match[1]+(match[2]||""),"0"+match[1]+(match[2]||"")] : [runway];
+  return forms.some(form=>containsRunwayForm(text,form));
+}
+function containsRunwayForm(text,r){
   /* norm() already collapses ASR fraction forms such as "2/6" -> "26".
      Runway digits must be matched as their own token, not as a substring
      inside a callsign. Example: callsign 724SP must NOT look like Runway 24. */
@@ -8473,9 +8482,8 @@ function containsRunway(text,r=app.config.runway){
 
   /* Common no-space ASR/UI forms when preceded by an explicit runway label,
      e.g. "runway26right". */
-  const compact=n.replace(/\s+/g,"");
-  const compactTarget=`runway${digits}${sideWord||side}`;
-  if(compactTarget && compact.includes(compactTarget)) return true;
+  const compactPattern=new RegExp(`\\brunway\\s*${escapedDigits}${numericSide}(?=$|[^a-z0-9])`,"i");
+  if(compactPattern.test(n)) return true;
 
   return false;
 }
@@ -8826,8 +8834,9 @@ function containsArrivalPosition(text){
    This lets ATC correct an incorrect readback instead of treating it
    as merely missing information. */
 function wrongRunwayMention(text,target,airport,allowed=[]){
-  const allowedSet=new Set((allowed||[]).map(String));
-  const runways=(airport?.runways||[]).filter(r=>String(r)!==String(target) && !allowedSet.has(String(r)));
+  const key=r=>String(r).trim().toUpperCase().replace(/^0(?=[1-9](?:[LRC])?$)/,"");
+  const allowedSet=new Set((allowed||[]).map(key));
+  const runways=(airport?.runways||[]).filter(r=>key(r)!==key(target) && !allowedSet.has(key(r)));
   return runways.find(r=>containsRunway(text,r)) || "";
 }
 
