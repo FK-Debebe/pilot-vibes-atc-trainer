@@ -5028,11 +5028,9 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 
 @media(max-width:700px){
   #page-trainer.mobile-setup-only .main-grid,
-  #page-ifr-trainer.mobile-setup-only .main-grid,
-  #page-trainer.mobile-setup-only .radio-exchange-card,
-  #page-ifr-trainer.mobile-setup-only .radio-exchange-card{display:none!important}
-  .mobile-setup-only .trainer-page-shell{display:block!important}
-  .mobile-setup-only .trainer-setup-column{width:100%!important;max-width:none!important}
+  #page-trainer.mobile-setup-only .radio-exchange-card{display:none!important}
+  #page-trainer.mobile-setup-only .trainer-page-shell{display:block!important}
+  #page-trainer.mobile-setup-only .trainer-setup-column{width:100%!important;max-width:none!important}
 }
 
 #page-trainer .vfr-setup-title-alone{font-weight:800!important;color:#1264a3!important}
@@ -5114,9 +5112,13 @@ body:not(.v492-xp-active) #xpPanel{display:none!important}body.v492-xp-active #p
 #trainingGuide{width:min(94vw,540px);max-height:88dvh;border:1px solid #ccd9e5;border-radius:14px;padding:20px;color:#17334f;background:#fff}
 #trainingGuide[open]{display:flex;flex-direction:column;gap:12px}#trainingGuide::backdrop{background:#0c1c2baa}#trainingGuideBody{min-height:0;overflow:auto}#trainingGuide li{margin-bottom:10px;line-height:1.5}#trainingGuideContinue{flex-shrink:0;width:100%}.guide-example{padding:12px;background:#edf5fc;border:1px solid #c7d9ec;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
 #mobileIntroduction ul{overflow:auto;min-height:0}#mobileIntroduction p{font-size:14px}
-body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:has(#page-ifr-trainer.mobile-setup-only.active) #page-ifr-trainer .main-grid{display:none!important}
-.mobile-setup-only .trainer-page-shell{display:block!important}.mobile-setup-only .trainer-setup-column{position:static!important;width:100%!important;max-width:700px!important;margin:auto}
+body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid{display:none!important}
+#page-trainer.mobile-setup-only .trainer-page-shell{display:block!important}#page-trainer.mobile-setup-only .trainer-setup-column{position:static!important;width:100%!important;max-width:700px!important;margin:auto}
 .training-guides-choice{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.training-guides-choice input{width:auto!important;flex:none}.training-guides-choice[hidden]{display:none!important}
+/* IFR keeps its training panels visible until setup is applied. */
+#ifrTrainingPanels[inert]>.card{opacity:.65}
+.ifr-setup-required{display:none;margin:0 0 12px;padding:12px;border:1px solid #b6cfe3;border-radius:8px;background:#eaf3fb;color:#0a2f57;font-weight:700;line-height:1.4}
+#page-ifr-trainer.mobile-setup-only .ifr-setup-required{display:block}
 </style>
   <meta name="theme-color" content="#0d47a1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5174,7 +5176,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.47 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.48 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -5946,8 +5948,9 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   </div>
 </details>
         </aside>
-<div class="main-grid">
+<div id="ifrTrainingPanels" class="main-grid" inert aria-disabled="true">
   <section class="card current-stage-card">
+    <p class="ifr-setup-required" role="status">Customize your flight, then click Apply Setup to activate radio training.</p>
     <div class="heading stage-heading stage-heading-grid">
       <div class="stage-top-left">
         <span id="ifr-stageTitle">DEPARTURE ATIS</span><span id="ifr-stageFrequency">127.750</span>
@@ -6238,7 +6241,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.47 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.48 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -15299,6 +15302,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 function finishMobileSetup(prefix){
   const page=$(prefix ? "page-ifr-trainer" : "page-trainer");
   page.classList.remove("mobile-setup-only");
+  if(prefix){const panels=$("ifrTrainingPanels");if(panels){panels.inert=false;panels.removeAttribute("aria-disabled");}}
   const details=$(prefix ? "ifrFlightSetupDetails" : "vfrFlightSetupDetails");
   details.open=false;
 }
@@ -15432,6 +15436,7 @@ function showMobileIntroduction(){
     $(prefix ? "page-ifr-trainer" : "page-trainer").classList.add("mobile-setup-only");
     $(prefix ? "ifrFlightSetupDetails" : "vfrFlightSetupDetails").open=true;
   }
+  const ifrPanels=$("ifrTrainingPanels");if(ifrPanels){ifrPanels.inert=true;ifrPanels.setAttribute("aria-disabled","true");}
   showAppPage("trainer",{noScroll:true});
   window.scrollTo({top:0,left:0,behavior:"instant"});
   if(!trainingGuidesEnabled('')){
