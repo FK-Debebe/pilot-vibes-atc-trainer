@@ -5171,7 +5171,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.44 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.45 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6235,7 +6235,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.44 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.45 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -15415,8 +15415,9 @@ function showMobileIntroduction(){
     $(prefix ? "page-ifr-trainer" : "page-trainer").classList.add("mobile-setup-only");
     $(prefix ? "ifrFlightSetupDetails" : "vfrFlightSetupDetails").open=true;
   }
+  showAppPage("trainer",{noScroll:true});
+  window.scrollTo({top:0,left:0,behavior:"instant"});
   if(!trainingGuidesEnabled('')){
-    showAppPage("trainer",{noScroll:true});
     window.dispatchEvent(new Event("fk-welcome-complete"));
     if(!window.FKUsage)focusFlightSetupStart();
     return;
@@ -15434,7 +15435,7 @@ function showMobileIntroduction(){
   confirm.onclick=acknowledge;
   dialog.addEventListener("cancel",event=>{event.preventDefault();acknowledge();},{once:true});
   dialog.showModal();
-  confirm.focus();
+  confirm.focus({preventScroll:true});
 }
 document.addEventListener("DOMContentLoaded",()=>{
   if(window.matchMedia("(max-width:700px)").matches){

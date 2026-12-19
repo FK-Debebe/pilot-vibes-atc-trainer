@@ -27,7 +27,7 @@ async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
  for(const remembered of [false,true]){
   q=run({withWelcome:true,remembered});q.de.DOMContentLoaded();await settle();
   if(!remembered){assert(!q.body.all().find(x=>x.id==='mobileIntroduction').open);assert(q.body.all().some(x=>x.id==='fk-entry'));await login(q);await q.options().callback({credential:'signed-google'});await settle();}
-  assert(q.body.all().find(x=>x.id==='mobileIntroduction').open);assert(q.classes.has('fk-entry-pending'));
+  assert(q.body.all().find(x=>x.id==='mobileIntroduction').open);assert(!q.classes.has('fk-entry-pending'),'authenticated app is visible behind welcome');
   q.events['fk-welcome-complete']();await settle();assert(!q.classes.has('fk-entry-pending'));
  }
  for(const privacy of [false,true]){

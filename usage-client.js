@@ -69,7 +69,7 @@
  }
  function enter(){
   if(person?.kind!=='member'||!token){showEntry();return;}
-  if(!welcomed&&typeof window.showMobileIntroduction==='function'){welcomePending=true;screen?.remove();screen=null;window.showMobileIntroduction();return;}
+  if(!welcomed&&typeof window.showMobileIntroduction==='function'){welcomePending=true;screen?.remove();screen=null;document.documentElement.classList.remove('fk-entry-pending');window.showMobileIntroduction();return;}
   entered=true;screen?.remove();screen=null;document.documentElement.classList.remove('fk-entry-pending');
   for(const id of ['vfrFlightSetupDetails','ifrFlightSetupDetails']){const setup=document.getElementById(id);if(setup)setup.open=true;}
   signedControls();
