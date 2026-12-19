@@ -1,4 +1,4 @@
-const CACHE_NAME = "fk-atc-com-trainer-v6-48-standalone";
+const CACHE_NAME = "fk-atc-com-trainer-v6-49-standalone";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -5119,6 +5119,11 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid{displa
 #ifrTrainingPanels[inert]>.card{opacity:.65}
 .ifr-setup-required{display:none;margin:0 0 12px;padding:12px;border:1px solid #b6cfe3;border-radius:8px;background:#eaf3fb;color:#0a2f57;font-weight:700;line-height:1.4}
 #page-ifr-trainer.mobile-setup-only .ifr-setup-required{display:block}
+#ifrSetupReminder{width:min(94vw,460px);max-height:85dvh;overflow:auto;border:1px solid #ccd9e5;border-radius:14px;padding:20px;color:#17334f;background:#fff}
+#ifrSetupReminder::backdrop{background:#0c1c2baa}
+#ifrSetupReminder h2{font-size:21px;margin:0 0 12px}
+#ifrSetupReminder p{line-height:1.5}
+#ifrSetupReminderContinue{width:100%;min-height:46px}
 </style>
   <meta name="theme-color" content="#0d47a1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5138,6 +5143,11 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid{displa
   <button id="confirmMobileIntroduction" class="btn primary" type="button">Continue to Flight Setup</button>
 </dialog>
 
+<dialog id="ifrSetupReminder" aria-labelledby="ifrSetupReminderTitle">
+  <h2 id="ifrSetupReminderTitle">Complete Flight Setup before practicing</h2>
+  <p>Review your training level, aircraft, callsign, airports, and other flight options. Then click <strong>Apply Setup</strong> to activate IFR radio training.</p>
+  <button id="ifrSetupReminderContinue" class="btn primary" type="button">Continue to Flight Setup</button>
+</dialog>
   <dialog id="trainingGuide" aria-labelledby="trainingGuideTitle"><h2 id="trainingGuideTitle"></h2><div id="trainingGuideBody"></div><button id="trainingGuideContinue" class="btn primary" type="button"></button></dialog>
   <div id="setupSavedToast" class="setup-saved-toast" role="status" aria-live="polite" aria-atomic="true">
     <span class="setup-saved-check" aria-hidden="true">✓</span>
@@ -5176,7 +5186,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid{displa
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.48 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.49 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6241,7 +6251,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid{displa
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.48 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.49 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -6338,6 +6348,7 @@ function showAppPage(page,options={}){
   if(page==="xp-diagnostics" && typeof xpRenderDiagnostics==="function") xpRenderDiagnostics();
   window.FKAnalytics?.page(page);
   if(!options.noScroll) window.scrollTo({top:0,behavior:"smooth"});
+  if(page==="ifr-trainer")showIFRSetupReminder();
 }
 
 let activeReportMode="vfr";
@@ -15299,6 +15310,21 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 
 
+function showIFRSetupReminder(){
+  const dialog=$("ifrSetupReminder"),page=$("page-ifr-trainer");
+  if(!dialog||!page?.classList.contains("mobile-setup-only"))return;
+  requestAnimationFrame(()=>{
+    if(!page.classList.contains("active")||!page.classList.contains("mobile-setup-only")||document.documentElement?.classList.contains("fk-entry-pending")||document.querySelector("dialog[open]"))return;
+    const finish=()=>{
+      dialog.close();
+      const setup=$("ifrFlightSetupDetails");if(setup)setup.open=true;
+      requestAnimationFrame(()=>{setup?.scrollIntoView({behavior:"instant",block:"start"});$("ifr-level")?.focus({preventScroll:true});});
+    };
+    $("ifrSetupReminderContinue").onclick=finish;
+    dialog.oncancel=event=>{event.preventDefault();finish();};
+    dialog.showModal();$("ifrSetupReminderContinue").focus({preventScroll:true});
+  });
+}
 function finishMobileSetup(prefix){
   const page=$(prefix ? "page-ifr-trainer" : "page-trainer");
   page.classList.remove("mobile-setup-only");
