@@ -5174,7 +5174,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
   <main class="product-main">
     <header class="product-header">
       <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation">☰</button>
-      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.46 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
+      <div class="app-title-block"><h1>FK ATC COM Trainer</h1><small class="app-version">V6.47 Standalone</small><div id="appTrainingMode" class="app-subtitle">VFR RADIO COMMUNICATION TRAINER</div></div>
       <div id="pageTitle" class="page-title">VFR RADIO TRAINER</div>
     </header>
 
@@ -6238,7 +6238,7 @@ body:has(#page-trainer.mobile-setup-only.active) #page-trainer .main-grid,body:h
             <input type="hidden" name="_subject" value="FK ATC COM Trainer — Contact us">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_next" value="https://atc.fwdskillzone.com/contact-thanks.html">
-            <input type="hidden" name="Trainer version" value="V6.46 Standalone">
+            <input type="hidden" name="Trainer version" value="V6.47 Standalone">
             <label for="contact-name">Name<input id="contact-name" name="name" autocomplete="name" required maxlength="100"></label>
             <label for="contact-email">Email<input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label for="contact-message">Message<textarea id="contact-message" name="message" required maxlength="2000" rows="6" placeholder="How can we help?"></textarea></label>
@@ -9435,7 +9435,7 @@ function reportCallExample(stage,isIfr=false){
   const config=isIfr ? IFR_APP.config : app.config;
   const callsign=isIfr ? ifrCallsignVisual() : config.aircraft;
   if(stage.id==="tower") return `Example: ${stage.facility}, ${callsign}, holding short runway ${config.runway}, ready for departure${config.direction==="Other"?", request left crosswind departure":""}.`;
-  if(stage.id==="destTower") return `Example: ${stage.facility}, ${callsign}, five miles northeast, information ${config.arrivalAtis}, inbound full stop runway ${config.destRunway}.`;
+  if(stage.id==="destTower") return `Example: ${stage.facility}, ${callsign}, five miles ${arrivalExampleDirection(config)}, information ${config.arrivalAtis}, inbound full stop runway ${config.destRunway}.`;
   return (isIfr ? ifrInstructionFor : instructionFor)(stage,true);
 }
 
@@ -15340,6 +15340,14 @@ function rememberGuidanceInstruction(state,text){
  if(!/say again|negative|say altitude|verify your callsign/i.test(text))state.guidanceInstruction=String(text);
  updateGuidanceHint(state===IFR_APP?'ifr-':'');
 }
+function arrivalExampleDirection(config){
+ // Route-specific simulated entry; otherwise use the departure's direction from destination.
+ if(config.departureAirport==='KLGB'&&config.destinationAirport==='KEMT')return 'southwest';
+ const dep=airportData(config.departureAirport)?.coords,dest=airportData(config.destinationAirport)?.coords;
+ if(!dep||!dest||config.departureAirport===config.destinationAirport)return 'south';
+ const names={N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest'};
+ return names[xpCardinalFromBearing(xpBearingDeg(dest.lat,dest.lon,dep.lat,dep.lon))];
+}
 function guidanceCall(prefix){
  const state=guidanceState(prefix),c=state.config,stage=guidanceStage(prefix);
  if(!stage||stage.type==='atis')return 'Listen to ATIS and note the information letter, runway, wind and altimeter.';
@@ -15362,9 +15370,9 @@ function guidanceCall(prefix){
   tower:`holding short runway ${c.runway}, ready for ${prefix?'IFR departure':c.flightType==='pattern'?'closed traffic':'VFR departure'}${!prefix&&c.direction&&c.direction!=='Other'?`, ${c.direction} departure`:!prefix&&c.direction==='Other'?', request left crosswind departure':''}`,
   departure:prefix?`passing 1000, climbing ${ifrClearanceInitialAltitude()}`:`passing 1000, climbing ${alt}`,
   enroute:`${alt} level`,
-  arrival:`${alt}, 10 northwest of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, inbound, request runway ${c.destRunway}`,
-  approach:`${state.arrivalAltitude||alt}, 10 northwest of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, request ${prefix?ifrApproachName():c.destRunway}`,
-  destTower:prefix?`established ${ifrApproachName()}, runway ${c.destRunway}`:`5 northeast, information ${c.arrivalAtis}, inbound full stop runway ${c.destRunway}`,
+  arrival:`${alt}, 10 ${arrivalExampleDirection(c)} of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, inbound, request runway ${c.destRunway}`,
+  approach:`${state.arrivalAltitude||alt}, 10 ${arrivalExampleDirection(c)} of ${dest.radioName||dest.name}, information ${c.arrivalAtis}, request ${prefix?ifrApproachName():c.destRunway}`,
+  destTower:prefix?`established ${ifrApproachName()}, runway ${c.destRunway}`:`5 ${arrivalExampleDirection(c)}, information ${c.arrivalAtis}, inbound full stop runway ${c.destRunway}`,
   destGround:`clear runway ${c.destRunway}, request taxi to ${arrivalParkingLabel(c.arrivalParking)}`,
   parking:`clear runway ${c.runway}, request taxi to ${arrivalParkingLabel(c.arrivalParking)}`
  };
